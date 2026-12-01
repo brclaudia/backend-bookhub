@@ -145,13 +145,14 @@ O `admin` age pela empresa: cria, edita, lista e exclui os usuários da própria
 
 ### POST /usuarios
 
-- **Objetivo:** cadastrar uma pessoa na empresa do admin autenticado.
-- **Body:** `nome`, `email`, `senha`, `perfil`.
-- **Validação:** os quatro campos são obrigatórios. `perfil` aceita somente `admin` ou `usuario`. O e-mail tem formato válido e ainda não existe. A senha não pode ser vazia. `empresa_id` não entra no corpo.
-- **201:** pessoa criada, sem senha, já vinculada à empresa da sessão.
+- **Objetivo:** cadastrar uma pessoa. A primeira chamada, sem token, abre a empresa e cria o primeiro `admin`. As seguintes exigem o `admin` autenticado.
+- **Body da primeira chamada:** `nome`, `email`, `senha`, `empresa`.
+- **Body das demais:** `nome`, `email`, `senha`, `perfil`.
+- **Validação:** os campos de cada caso são obrigatórios. `perfil` aceita somente `admin` ou `usuario`. O e-mail tem formato válido e ainda não existe. A senha não pode ser vazia. `empresa_id` não entra no corpo. O primeiro usuário nasce como `admin`.
+- **201:** pessoa criada, sem senha, já vinculada à empresa.
 - **400:** campo ausente, perfil desconhecido, e-mail inválido ou `empresa_id` enviado.
-- **401:** sem autenticação.
-- **403:** perfil `usuario`.
+- **401:** já existe usuário e a chamada veio sem autenticação.
+- **403:** perfil `usuario` tentando cadastrar outra pessoa.
 - **409:** e-mail já cadastrado.
 
 ### PUT /usuarios/:id
@@ -412,7 +413,7 @@ A resposta traz `id`, `nota`, `comentario`, `obra` (`id` e `titulo`) e `usuario`
 | GET | /usuarios | admin | 200 |
 | GET | /usuarios/eu | admin e usuario | 200 |
 | GET | /usuarios/:id | admin | 200 |
-| POST | /usuarios | admin | 201 |
+| POST | /usuarios | público na primeira vez; depois, admin | 201 |
 | PUT | /usuarios/:id | admin | 200 |
 | DELETE | /usuarios/:id | admin | 204 |
 | GET | /perfis | admin | 200 |
